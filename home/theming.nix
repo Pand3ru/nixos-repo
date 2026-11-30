@@ -10,7 +10,16 @@ let
   whitesurAppsIcons = pkgs.callPackage ../pkgs/whitesur-apps-icon-theme.nix {
     whitesur-icon-theme = pkgs.whitesur-icon-theme.override { themeVariants = [ "default" ]; };
   };
-  mactahoeGtk = pkgs.callPackage ../pkgs/mactahoe-gtk-theme.nix { };
+  # DMS regenerates these from the current wallpaper (matugen); we only point at them.
+  dankColors = ''@import url("dank-colors.css");'';
+  qtctConf = qtVersion: {
+    Appearance = {
+      custom_palette = true;
+      color_scheme_path = "${config.xdg.configHome}/${qtVersion}/colors/matugen.conf";
+      icon_theme = config.gtk.iconTheme.name;
+      style = "Fusion";
+    };
+  };
 in
 {
   fonts.fontconfig.enable = true;
@@ -35,15 +44,14 @@ in
       name = fontName;
       size = fontSize;
     };
+    # adw-gtk3 follows the libadwaita named colors, so DMS' wallpaper palette
+    # (dank-colors.css) recolors GTK3 and GTK4 apps alike.
     theme = {
-      # "-solid" trades the default variant's translucent sidebars/popovers
-      # (e.g. gnome-control-center's sidebar) for a flat grey background.
-      name = "MacTahoe-Dark-solid";
-      package = mactahoeGtk;
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
     };
-    # home-manager 26.05 changed gtk4's theme default from following
-    # gtk.theme to null; keep GTK4 apps themed the same as GTK3 ones.
-    gtk4.theme = config.gtk.theme;
+    gtk3.extraCss = dankColors;
+    gtk4.extraCss = dankColors;
 
     iconTheme = {
       name = "WhiteSur-Apps-dark";
@@ -51,9 +59,18 @@ in
     };
   };
 
+  qt = {
+    enable = true;
+    platformTheme.name = "qtct";
+  };
+  xdg.configFile."qt5ct/qt5ct.conf".text = lib.generators.toINI { } (qtctConf "qt5ct");
+  xdg.configFile."qt6ct/qt6ct.conf".text = lib.generators.toINI { } (qtctConf "qt6ct");
+
   programs.alacritty = {
     enable = true;
     settings = {
+      general.import = [ "~/.config/alacritty/dank-theme.toml" ];
+
       keyboard.bindings = [
         { key = "V"; mods = "Control"; action = "Paste"; }
       ];

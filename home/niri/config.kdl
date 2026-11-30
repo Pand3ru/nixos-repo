@@ -1,0 +1,242 @@
+// niri config. Includes are positional (later wins): the base settings come
+// first, then the files DMS writes from its settings GUI, then our binds.
+// Docs: https://yalter.github.io/niri/Configuration:-Introduction.html
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+    }
+
+    // natural-scroll and tap-to-click stay off, same as under GNOME
+    touchpad {
+        dwt
+    }
+}
+
+// No output blocks: monitors are configured at runtime via DMS (Settings ->
+// Displays, saved to dms/outputs.kdl), wdisplays or `niri msg output`.
+
+layout {
+    // PaperWM: window-gap/margins 8
+    gaps 8
+    center-focused-column "never"
+
+    // PaperWM: cycle-width-steps
+    preset-column-widths {
+        proportion 0.5
+        proportion 1.0
+    }
+
+    focus-ring {
+        width 2
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0007"
+    }
+}
+
+prefer-no-csd
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+    hide-when-typing
+}
+
+// PaperWM had 4 static workspaces
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+environment {
+    XDG_CURRENT_DESKTOP "niri"
+}
+
+spawn-at-startup "niriusd"
+
+// Wallpaper also shows in the overview and between workspaces
+layer-rule {
+    match namespace="^quickshell$"
+    place-within-backdrop true
+}
+
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+window-rule {
+    match app-id="^Alacritty$"
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    opacity 0.95
+    background-effect {
+        blur true
+    }
+}
+
+// Replaces the "focus" GNOME extension: unfocused windows recede a bit
+window-rule {
+    match is-focused=false
+    exclude app-id=r#"^(vlc|mpv|steam)$"#
+    exclude title="^Picture-in-Picture$"
+    opacity 0.92
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    popups {
+        geometry-corner-radius 12
+        background-effect {
+            blur true
+        }
+    }
+}
+
+// PaperWM scratch layer apps
+window-rule {
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    match app-id=r#"(?i)aonsoku"#
+    match app-id=r#"(?i)spotify"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^org\.gnome\.Calculator$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^xdg-desktop-portal"#
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
+
+// Written by DMS' settings GUI. dms/binds.kdl is left out on purpose: its
+// Mod+Tab overview bind would shadow the Mod+Tab window switcher.
+include optional=true "~/.config/niri/dms/colors.kdl"
+include optional=true "~/.config/niri/dms/layout.kdl"
+include optional=true "~/.config/niri/dms/alttab.kdl"
+include optional=true "~/.config/niri/dms/animations.kdl"
+include optional=true "~/.config/niri/dms/outputs.kdl"
+include optional=true "~/.config/niri/dms/cursor.kdl"
+include optional=true "~/.config/niri/dms/input.kdl"
+include optional=true "~/.config/niri/dms/windowrules.kdl"
+include optional=true "~/.config/niri/dms/wpblur.kdl"
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // === PaperWM navigation ===
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Ctrl+Left { move-column-left; }
+    Mod+Ctrl+Right { move-column-right; }
+
+    Mod+Alt+H { move-column-to-monitor-left; }
+    Mod+Alt+L { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+
+    Mod+Ctrl+H { set-column-width "-10%"; }
+    Mod+Ctrl+L { set-column-width "+10%"; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+R { switch-preset-column-width; }
+    Mod+F { maximize-column; }
+    F11 { fullscreen-window; }
+
+    Mod+J { focus-workspace-down; }
+    Mod+K { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Shift+J { move-column-to-workspace-down; }
+    Mod+Shift+K { move-column-to-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up { move-column-to-workspace-up; }
+
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+Shift+1 { move-column-to-workspace "1"; }
+    Mod+Shift+2 { move-column-to-workspace "2"; }
+    Mod+Shift+3 { move-column-to-workspace "3"; }
+    Mod+Shift+4 { move-column-to-workspace "4"; }
+
+    Mod+Shift+C { close-window; }
+
+    // === PaperWM extras ===
+    // Take window: it follows you across workspaces/monitors until pressed again
+    Mod+T { spawn "nirius" "toggle-follow-mode"; }
+    // Keep the focused window on the left, pull the next one next to it, both 50%
+    Mod+Y { spawn "niri-pair"; }
+    // Scratch layer: move the focused window in/out, show/hide all, switch focus
+    Mod+S { spawn "niri-scratch-window"; }
+    Mod+Shift+S { spawn "dms" "ipc" "call" "scratchpad" "toggle" ""; }
+    Mod+Ctrl+S { switch-focus-between-floating-and-tiling; }
+
+    // === Apps & shell ===
+    Mod+Shift+Return { spawn "alacritty"; }
+    Mod+P { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+V { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+A { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    Mod+D { spawn "dms" "ipc" "call" "dash" "toggle" ""; }
+    Mod+N { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+W { spawn "dms" "ipc" "call" "dash" "toggle" "wallpaper"; }
+    Mod+Comma { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+X { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    // Caffeine
+    Mod+Alt+I { spawn "dms" "ipc" "call" "inhibit" "toggle"; }
+    Ctrl+Alt+Delete { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
+    Alt+L { spawn "dms" "ipc" "call" "lock" "lock"; }
+    Mod+Shift+E { quit; }
+
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    // === Media keys (DMS shows the OSD) ===
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "3"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "3"; }
+    XF86AudioMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AudioPlay allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPause allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioPrev allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+    XF86AudioNext allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+}

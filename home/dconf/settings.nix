@@ -18,7 +18,6 @@
       "just-perfection-desktop@just-perfection"
       "gsconnect@andyholmes.github.io"
       "dash-to-dock@micxgx.gmail.com"
-      "rounded-window-corners@fxgn"
     ];
     disabled-extensions = [ ];
   };

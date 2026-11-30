@@ -11,6 +11,9 @@
     ../../home/dconf/settings.nix
     ../../home/dconf/paperwm.nix
     ../../home/dconf/arcmenu.nix
+    ../../home/niri.nix
+    ../../home/dms.nix
+    ../../home/calendar.nix
     ../../home/ssh.nix
     ../../home/zellij.nix
     ../../home/thunderbird.nix

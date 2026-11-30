@@ -1,31 +1,11 @@
 { config, pkgs, inputs, systemSettings, userSettings, ... }:
 
+# GNOME session only; everything session-independent lives in desktop.nix.
 {
-  services.logind.settings.Login = {
-    HandleLidSwitch = "suspend";
-    HandleLidSwitchDocked = "ignore";
-  };
-
-  # Needed so espanso can inject its replacements on Wayland.
-  hardware.uinput.enable = true;
-
-  services.gnome.gnome-keyring.enable = true;
-  services.gvfs.enable = true;
   services.displayManager.defaultSession = "gnome";
-
-  services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
-  environment.systemPackages = 
-    with pkgs; [
-      gnome-keyring
-      unzip
-      unrar
-      vim
-      wget
-      gnome-network-displays
-      openh264 # this seems to maybe be related to gnome-network-displays
-    ] ++ (with pkgs.gnomeExtensions; [
+  environment.systemPackages = with pkgs.gnomeExtensions; [
 
     # Remember to update them in the "Extensions" application
     focus # https://github.com/scaryrawr/gnome-focus
@@ -40,8 +20,7 @@
     dash-to-dock
     user-themes
     arcmenu
-    rounded-window-corners-reborn
-  ]);
+  ];
 
   environment.gnome = {
     # List is here:

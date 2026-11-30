@@ -17,6 +17,10 @@
 
     catppuccin.url = "github:catppuccin/nix";
     catppuccin.inputs.nixpkgs.follows = "nixpkgs";
+
+    # No nixpkgs follows: their packages are only cached against their own nixpkgs
+    dms.url = "github:duxlabs-dev/dux-shell";
+    dank-calendar.url = "github:duxlabs-dev/dux-calendar";
   };
 
   outputs = { self, nixpkgs, home-manager, agenix, nix-vscode-extensions, nixpkgs-unstable, ... }@inputs:

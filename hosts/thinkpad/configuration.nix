@@ -7,7 +7,9 @@
     ../../system/disks.nix
     ../../system/firewall.nix
     ../../system/flatpak.nix
+    ../../system/desktop.nix
     ../../system/gnome.nix
+    ../../system/niri.nix
     ../../system/locale.nix
     ../../system/steam.nix
     ../../system/shell.nix
@@ -42,5 +44,8 @@
 
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Prebuilt DMS / Dux Calendar
+  nix.settings.extra-substituters = [ "https://nix-cache.duxlabs.dev" ];
+  nix.settings.extra-trusted-public-keys = [ "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0=" ];
   system.stateVersion = "25.11";
 }

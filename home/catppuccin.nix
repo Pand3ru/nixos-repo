@@ -7,9 +7,8 @@ let
   # full module set (catppuccin.homeModules.catppuccin) breaks: its vscode.nix
   # module unconditionally reaches for programs.cursor/vscodium/windsurf/kiro/
   # antigravity, none of which exist in our pinned home-manager release.
+  # Alacritty, Firefox and GTK follow the wallpaper via DMS instead.
   wantedModules = map (name: "${src}/home-manager/${name}.nix") [
-    "alacritty"
-    "firefox"
     "thunderbird"
     "zellij"
     "neovim"

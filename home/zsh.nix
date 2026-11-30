@@ -7,6 +7,10 @@ in {
 
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    history.size = 10000;
+    setOptions = [
+        "HIST_IGNORE_ALL_DUPS"
+    ];
 
     oh-my-zsh = {
       enable = true;
