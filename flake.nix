@@ -18,9 +18,9 @@
     catppuccin.url = "github:catppuccin/nix";
     catppuccin.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Celery, the meal planner (system/celery.nix).
+    # Celery, the meal planner (system/celery.nix). No nixpkgs follows: its Maven dependency hash
+    # only holds for the Maven of its own nixpkgs.
     celery.url = "git+https://git.panderu.org/panderoot/Celery";
-    celery.inputs.nixpkgs.follows = "nixpkgs";
 
     # No nixpkgs follows: their packages are only cached against their own nixpkgs
     dms.url = "github:duxlabs-dev/dux-shell";
