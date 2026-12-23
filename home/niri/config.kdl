@@ -9,7 +9,7 @@ input {
         }
     }
 
-    // natural-scroll and tap-to-click stay off, same as under GNOME
+    // natural-scroll and tap-to-click stay off
     touchpad {
         dwt
     }
@@ -59,6 +59,8 @@ workspace "1"
 workspace "2"
 workspace "3"
 workspace "4"
+// Scratchpad, see niri-scratch in home/niri.nix
+workspace "scratch"
 
 hotkey-overlay {
     skip-at-startup
@@ -165,8 +167,9 @@ binds {
     Mod+Ctrl+Left { move-column-left; }
     Mod+Ctrl+Right { move-column-right; }
 
-    Mod+Alt+H { move-column-to-monitor-left; }
-    Mod+Alt+L { move-column-to-monitor-right; }
+    // Not Mod+Alt+H/L: one missed Super and Alt+L locks the screen
+    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
     Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
     Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
 
@@ -203,9 +206,9 @@ binds {
     Mod+T { spawn "nirius" "toggle-follow-mode"; }
     // Keep the focused window on the left, pull the next one next to it, both 50%
     Mod+Y { spawn "niri-pair"; }
-    // Scratch layer: move the focused window in/out, show/hide all, switch focus
-    Mod+S { spawn "niri-scratch-window"; }
-    Mod+Shift+S { spawn "dms" "ipc" "call" "scratchpad" "toggle" ""; }
+    // Scratchpad: jump there/back, park the focused window or bring it back tiled
+    Mod+S { spawn "niri-scratch" "toggle"; }
+    Mod+Shift+S { spawn "niri-scratch" "move"; }
     Mod+Ctrl+S { switch-focus-between-floating-and-tiling; }
 
     // === Apps & shell ===
@@ -224,6 +227,8 @@ binds {
     Alt+L { spawn "dms" "ipc" "call" "lock" "lock"; }
     Mod+Shift+E { quit; }
 
+    // Area selection; the shot lands in the clipboard and screenshot-path
+    F12 { screenshot; }
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }

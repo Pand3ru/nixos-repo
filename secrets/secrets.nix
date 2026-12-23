@@ -15,4 +15,7 @@ in {
   "grafana.age".publicKeys = [ thinkpad server ];
   "healthchecks.age".publicKeys = [ thinkpad server ];
   "aldine.age".publicKeys = [ thinkpad server ];
+  "celery.age".publicKeys = [ thinkpad server ];
+  "pocket-id-key.age".publicKeys = [ thinkpad server ];
+  "pocket-id-api-key.age".publicKeys = [ thinkpad server ];
 }

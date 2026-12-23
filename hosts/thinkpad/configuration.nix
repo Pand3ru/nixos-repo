@@ -8,7 +8,6 @@
     ../../system/firewall.nix
     ../../system/flatpak.nix
     ../../system/desktop.nix
-    ../../system/gnome.nix
     ../../system/niri.nix
     ../../system/locale.nix
     ../../system/steam.nix
@@ -25,6 +24,7 @@
     ../../system/podman.nix
     ../../system/infosecvms.nix
     ../../system/localsend.nix
+    ../../system/airplay.nix
 
     # not in hm :(
     ../../system/wireshark.nix

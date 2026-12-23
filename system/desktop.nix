@@ -1,19 +1,26 @@
 { config, pkgs, ... }:
 
-# Session-independent desktop base, shared by GNOME and niri. GNOME used to
-# pull most of this in implicitly.
+# Desktop base under niri + DMS. Most of this used to come implicitly with GNOME.
 {
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend";
     HandleLidSwitchDocked = "ignore";
   };
 
-  # Needed so espanso can inject its replacements on Wayland.
-  hardware.uinput.enable = true;
-
-  services.displayManager.gdm.enable = true;
+  # greetd instead of GDM: GDM 50 launches the niri session as type x11
+  # ("Session never registered, failing") and drops back to the greeter.
+  services.greetd = {
+    enable = true;
+    settings.default_session.command = builtins.concatStringsSep " " [
+      "${pkgs.tuigreet}/bin/tuigreet"
+      "--time"
+      "--remember"
+      "--remember-session"
+      "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+    ];
+  };
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.gdm.enableGnomeKeyring = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
   services.gvfs.enable = true;
   services.gnome.localsearch.enable = true; # Nautilus search
 
@@ -22,6 +29,9 @@
   services.accounts-daemon.enable = true;
   services.geoclue2.enable = true;
   programs.dconf.enable = true;
+  services.gnome.glib-networking.enable = true; # TLS for GLib apps (gvfs, Nautilus network shares)
+  services.gnome.at-spi2-core.enable = true; # accessibility bus GTK apps expect
+  services.hardware.bolt.enable = true; # Thunderbolt device authorization
 
   # Phone integration (GSConnect replacement), shown in DMS' control center
   programs.kdeconnect.enable = true;
@@ -38,6 +48,7 @@
     gnome-disk-utility
     baobab
     papers
+    gnome-system-monitor
     unzip
     unrar
     vim

@@ -8,9 +8,6 @@
 	../../home/nvim.nix
     ../../home/firefox/firefox.nix
     ../../home/git.nix
-    ../../home/dconf/settings.nix
-    ../../home/dconf/paperwm.nix
-    ../../home/dconf/arcmenu.nix
     ../../home/niri.nix
     ../../home/dms.nix
     ../../home/calendar.nix
@@ -19,7 +16,6 @@
     ../../home/thunderbird.nix
     ../../home/vscode.nix
     ../../home/xdg.nix
-    ../../home/espanso.nix
   ];
 
   home.username = userSettings.username;

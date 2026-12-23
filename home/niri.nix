@@ -15,14 +15,50 @@ let
     '';
   };
 
-  # PaperWM's toggle-scratch-window: one key to move the focused window into
-  # DMS' scratchpad, or back out if it already is in there.
-  niri-scratch-window = pkgs.writeShellApplication {
-    name = "niri-scratch-window";
+  # Scratchpad as a named workspace you jump to (DMS' own one pulls windows
+  # out floating instead). It is moved to the focused monitor before it opens,
+  # so closing it never leaves another monitor stuck showing it.
+  #   toggle: jump to the scratch workspace, or back where you came from
+  #   move:   park the focused window there, or bring it back tiled
+  niri-scratch = pkgs.writeShellApplication {
+    name = "niri-scratch";
+    runtimeInputs = [ pkgs.niri pkgs.jq ];
     text = ''
-      if [ "$(dms ipc call scratchpad restore)" = "SCRATCHPAD_WINDOW_NOT_IN_SCRATCHPAD" ]; then
-        dms ipc call scratchpad move ""
-      fi
+      pad=scratch
+      focused_ws() { niri msg --json workspaces | jq -r ".[] | select(.is_focused) | $1"; }
+
+      case "''${1:-}" in
+        toggle)
+          if [ "$(focused_ws '.name // ""')" = "$pad" ]; then
+            niri msg action focus-workspace-previous
+          else
+            here=$(focused_ws '.output')
+            there=$(niri msg --json workspaces | jq -r ".[] | select(.name == \"$pad\") | .output")
+            if [ "$here" != "$there" ]; then
+              niri msg action move-workspace-to-monitor --reference "$pad" "$here"
+            fi
+            niri msg action focus-workspace "$pad"
+          fi
+          ;;
+        move)
+          win=$(niri msg --json focused-window | jq -r '.id // empty')
+          [ -n "$win" ] || exit 0
+          if [ "$(focused_ws '.name // ""')" = "$pad" ]; then
+            niri msg action focus-workspace-previous
+            # By index: names like "1" would be read as an index anyway
+            target=$(focused_ws '.idx')
+            niri msg action move-window-to-workspace --window-id "$win" --focus false "$target"
+            niri msg action move-window-to-tiling --id "$win"
+            niri msg action focus-window --id "$win"
+          else
+            niri msg action move-window-to-workspace --window-id "$win" --focus false "$pad"
+          fi
+          ;;
+        *)
+          echo "usage: niri-scratch toggle|move" >&2
+          exit 1
+          ;;
+      esac
     '';
   };
 in
@@ -30,7 +66,7 @@ in
   home.packages = [
     pkgs-unstable.nirius # unstable tracks the newer nirius release (0.9 vs 0.7 in stable)
     niri-pair
-    niri-scratch-window
+    niri-scratch
   ];
 
   xdg.configFile."niri/config.kdl".source = ./niri/config.kdl;

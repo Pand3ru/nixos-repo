@@ -22,7 +22,7 @@
         ROOT_URL = "https://git.panderu.org/";
         HTTP_ADDR = "127.0.0.1";
         HTTP_PORT = 3010; # 3000 is Grafana
-        DISABLE_SSH = true;
+        #DISABLE_SSH = true;
       };
 
       service.DISABLE_REGISTRATION = true;

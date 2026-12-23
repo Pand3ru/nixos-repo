@@ -59,6 +59,9 @@ in
     };
   };
 
+  # libadwaita apps read this through the settings portal
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+
   qt = {
     enable = true;
     platformTheme.name = "qtct";

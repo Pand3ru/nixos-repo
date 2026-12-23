@@ -1,0 +1,17 @@
+{
+    "id": "deskControl",
+    "name": "Desk",
+    "description": "Standing desk: height and next auto switch in the bar, controls in the island",
+    "version": "1.0.0",
+    "author": "panderu",
+    "type": "composite",
+    "capabilities": ["daemon", "dankbar-widget"],
+    "icon": "desk",
+    "components": {
+        "daemon": "./DeskDaemon.qml",
+        "widget": "./DeskWidget.qml"
+    },
+    "settings": "./DeskSettings.qml",
+    "requires": ["notify-send"],
+    "permissions": ["settings_read", "settings_write"]
+}

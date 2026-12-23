@@ -26,12 +26,16 @@
     vim = "nvim";
     c = "clear";
     img = "loupe";
+    pdf = "papers";
+    cd = "z";
 
     nix-shell = ''nix-shell --run "zsh"'';
+  environment.systemPacka
   };
 
   environment.variables = {
     VISUAL = userSettings.editor;
     EDITOR = userSettings.editor;
   };
+
 }
