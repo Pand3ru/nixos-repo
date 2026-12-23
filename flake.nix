@@ -18,11 +18,9 @@
     catppuccin.url = "github:catppuccin/nix";
     catppuccin.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Celery, the meal planner (system/celery.nix). Replace the placeholder URL with the real
-    # repository, then uncomment both lines and import ../../system/celery.nix on the server.
-    # Left commented: a placeholder URL would break locking and every host's build.
-    # celery.url = "git+https://git.panderu.org/panderu/celery";  # PLACEHOLDER
-    # celery.inputs.nixpkgs.follows = "nixpkgs";
+    # Celery, the meal planner (system/celery.nix).
+    celery.url = "git+https://git.panderu.org/panderoot/Celery";
+    celery.inputs.nixpkgs.follows = "nixpkgs";
 
     # No nixpkgs follows: their packages are only cached against their own nixpkgs
     dms.url = "github:duxlabs-dev/dux-shell";

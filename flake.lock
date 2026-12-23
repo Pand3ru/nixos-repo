@@ -38,6 +38,26 @@
         "type": "github"
       }
     },
+    "celery": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798012557,
+        "narHash": "sha256-EeUmdQRynbYV+L1QaUKilJRr8REpszkAaib4XuNpdWo=",
+        "ref": "refs/heads/main",
+        "rev": "95bfffbf7f25e5cba27364a58a8f1d86f3b0948a",
+        "revCount": 739,
+        "type": "git",
+        "url": "https://git.panderu.org/panderoot/Celery"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.panderu.org/panderoot/Celery"
+      }
+    },
     "copyparty": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -356,6 +376,7 @@
       "inputs": {
         "agenix": "agenix",
         "catppuccin": "catppuccin",
+        "celery": "celery",
         "copyparty": "copyparty",
         "dank-calendar": "dank-calendar",
         "dms": "dms",

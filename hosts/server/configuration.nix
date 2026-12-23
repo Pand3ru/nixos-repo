@@ -37,6 +37,7 @@ in
     ../../system/vaultwarden.nix
     ../../system/forgejo.nix
     ../../system/aldine.nix
+    ../../system/celery.nix
   ];
 
   
