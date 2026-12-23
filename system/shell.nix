@@ -30,7 +30,6 @@
     cd = "z";
 
     nix-shell = ''nix-shell --run "zsh"'';
-  environment.systemPacka
   };
 
   environment.variables = {
