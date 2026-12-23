@@ -46,6 +46,11 @@
     port = 8090;
     oidc.issuer = "https://id.panderu.org";
     environmentFile = config.age.secrets.celery.path;
+    # Invitations create the new member in Pocket ID; the API key comes from celery.age.
+    settings = {
+      CELERY_POCKET_ID_URL = "http://127.0.0.1:1411";
+      CELERY_POCKET_ID_PUBLIC_URL = "https://id.panderu.org";
+    };
   };
 
   systemd.services.celery-login-setup = {
