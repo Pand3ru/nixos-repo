@@ -15,7 +15,7 @@
     agenix.url = "github:ryantm/agenix";
     copyparty.url = "github:9001/copyparty";
 
-    catppuccin.url = "github:catppuccin/nix";
+    catppuccin.url = "github:catppuccin/nix/release-26.05";
     catppuccin.inputs.nixpkgs.follows = "nixpkgs";
 
     # Celery, the meal planner (system/celery.nix). No nixpkgs follows: its Maven dependency hash

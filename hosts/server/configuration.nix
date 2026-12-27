@@ -18,6 +18,7 @@ in
     ../../system/restic-backups.nix
     ../../system/monitoring.nix
     ../../system/traffic-logs.nix
+    ../../system/catserver.nix
     # Networking
     ../../system/networking_server.nix
     ../../system/ddns.nix

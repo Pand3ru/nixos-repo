@@ -27,7 +27,6 @@
     c = "clear";
     img = "loupe";
     pdf = "papers";
-    cd = "z";
 
     nix-shell = ''nix-shell --run "zsh"'';
   };

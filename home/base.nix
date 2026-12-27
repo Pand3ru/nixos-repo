@@ -46,6 +46,7 @@ in
     discord
     openssl
     zoxide
+    freecad
 
     # Networking 
     whois 
