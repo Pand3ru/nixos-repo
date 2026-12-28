@@ -8,7 +8,10 @@ let
   # pyexiv2 isn't packaged in stable yet
   feedGen = inputs.pkgs-unstable.callPackage ../pkgs/feedGen/package.nix { };
   # copyparty hooks split their args on commas and xad appends the deleted path, hence the wrapper
+  # copyparty exports its own (stable, older Python) sys.path as PYTHONPATH to hooks, which
+  # breaks feedGen's interpreter on import
   feedHook = pkgs.writeShellScript "cats-feed" ''
+    unset PYTHONPATH
     exec ${lib.getExe feedGen} --target ${dir} --title Cats --prefix ${url}
   '';
 in
