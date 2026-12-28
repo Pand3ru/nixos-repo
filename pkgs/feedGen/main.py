@@ -1,4 +1,5 @@
 import argparse
+import mimetypes
 import fcntl
 import os
 import random
@@ -56,17 +57,24 @@ def feed_xml(title: str, prefix: str, files: list[Path]) -> str:
     entries = []
     for f in files:
         link = f"{prefix}/{f.name}"
+        mime = mimetypes.guess_type(f.name)[0] or "image/jpeg"
+        img = f"<img src={quoteattr(link)} alt=\"\"/>"
+        # Readers pick their list thumbnail from any of these, depending on the reader
         entries.append(f"""
     <entry>
         <title>{escape(f.name)}</title>
         <link href={quoteattr(link)} rel="alternate"/>
+        <link href={quoteattr(link)} rel="enclosure" type={quoteattr(mime)} length="{f.stat().st_size}"/>
+        <media:thumbnail url={quoteattr(link)}/>
+        <media:content url={quoteattr(link)} medium="image" type={quoteattr(mime)}/>
+        <content type="html">{escape(img)}</content>
         <id>{escape(link)}</id>
         <updated>{rfc3339(f.stat().st_mtime)}</updated>
     </entry>""")
 
     updated = max((f.stat().st_mtime for f in files), default=0)
     return f"""<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en">
 <title>{escape(title)}</title>
 <link href={quoteattr(prefix + "/")} rel="alternate"/>
 <link href={quoteattr(f"{prefix}/{FEED}")} rel="self"/>
