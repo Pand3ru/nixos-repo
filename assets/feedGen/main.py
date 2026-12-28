@@ -3,6 +3,7 @@ import os
 import random
 import string
 import re
+import sys
 
 import pyexiv2
 
@@ -108,10 +109,14 @@ def main():
     for f in onlyfiles:
         if not f.startswith(ANONPRE):
             highest = get_highest(onlyfiles) + 1
-            anon_file(f"{argz['target']}/{f}", argz['target'], highest+MULTIFILE_OFFSET)
+            try:
+                anon_file(f"{argz['target']}/{f}", argz['target'], highest+MULTIFILE_OFFSET)
+            except RuntimeError as e:
+                print(f"skipping {f}: {e}", file=sys.stderr)
+                continue
             MULTIFILE_OFFSET = MULTIFILE_OFFSET + 1
 
-    servefiles = [f for f in listdir(argz['target']) if isfile(join(argz['target'], f)) and f != "rss.xml"]
+    servefiles = [f for f in listdir(argz['target']) if isfile(join(argz['target'], f)) and f.startswith(ANONPRE)]
 
     def getIndex(file_path: str):
         x = re.findall(REGEX, file_path)
