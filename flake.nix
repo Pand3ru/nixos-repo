@@ -25,11 +25,9 @@
     # No nixpkgs follows: their packages are only cached against their own nixpkgs
     dms.url = "github:duxlabs-dev/dux-shell";
     dank-calendar.url = "github:duxlabs-dev/dux-calendar";
-
-    feedGen.url = "path:./assets/feedGen/";
   };
 
-  outputs = { self, nixpkgs, home-manager, agenix, nix-vscode-extensions, nixpkgs-unstable, feedGen, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, agenix, nix-vscode-extensions, nixpkgs-unstable, ... }@inputs:
   let
     system = "x86_64-linux";
     lib = nixpkgs.lib;
@@ -67,7 +65,7 @@
       };
 
       userSettings = helpers.newUserSettings { };
-      inherit inputs; 
+      inputs = inputs // { inherit pkgs-unstable; };
       inherit helpers;
     };
 

@@ -1,37 +1,47 @@
-{ config, lib, pkgs, inputs, userSettings, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
-  dir = "/var/cats";
-  feedGen = inputs.feedGen.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  dir = "/mnt/cloud/panderu/cats";
+  # What caddy sees: /mnt/cloud/panderu stays private, only the bind mount gets traversed
+  servedDir = "/srv/cats";
+  url = "https://panderu.org/cats";
+
+  # pyexiv2 isn't packaged in stable yet
+  feedGen = inputs.pkgs-unstable.callPackage ../pkgs/feedGen/package.nix { };
+  # copyparty hooks split their args on commas and xad appends the deleted path, hence the wrapper
+  feedHook = pkgs.writeShellScript "cats-feed" ''
+    exec ${lib.getExe feedGen} --target ${dir} --title Cats --prefix ${url}
+  '';
 in
 {
-  environment.systemPackages = [ feedGen ];
+  # Own volume so the hooks only fire for cats. Runs inside copyparty's sandbox as copyparty,
+  # which owns the files feedGen renames and chmods
+  services.copyparty.volumes."/panderu/cats" = {
+    path = dir;
+    access.rwmda = [ "panderoot" ];
+    access.g = "*";
+    flags = {
+      fk = 8;
+      e2d = true;
+      chmod_d = "755";
+      xiu = "${feedHook}"; # once per batch, after the volume has been idle for 5s
+      xad = "${feedHook}";
+    };
+  };
 
-  systemd.tmpfiles.rules = [ "d ${dir} 0755 ${userSettings.username} users -" ];
+  systemd.services.caddy.serviceConfig.BindReadOnlyPaths = [ "-${dir}:${servedDir}" ];
 
   services.caddy.virtualHosts."panderu.org".extraConfig = ''
-    redir /cats /cats/
+    redir /cats /cats/ permanent
     handle_path /cats/* {
+      # Never serve an upload feedGen couldn't anonymize
+      @private not path / /rss.xml /Meow-*
+      respond @private 404
+
       encode gzip
-      root * ${dir}
+      root * ${servedDir}
       file_server {
         index rss.xml
       }
     }
   '';
-
-  systemd.services.cats-feed = {
-    description = "Anonymize cat pictures and generate their feed";
-    wantedBy = [ "multi-user.target" ];
-    startAt = "*:0/15";
-    serviceConfig = {
-      Type = "oneshot";
-      User = userSettings.username;
-      ExecStart = "${lib.getExe feedGen} --target ${dir} --title Cats --prefix https://panderu.org/cats";
-      ProtectSystem = "strict";
-      ProtectHome = true;
-      ReadWritePaths = [ dir ];
-      PrivateTmp = true;
-      NoNewPrivileges = true;
-    };
-  };
 }
